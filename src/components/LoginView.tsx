@@ -1,9 +1,10 @@
-import React, { useState } from 'react';
+import React, { useRef, useState } from 'react';
 import {
   AlertCircle,
   ArrowRight,
   Building2,
   KeyRound,
+  Lock,
   ShieldCheck,
   User,
   UserCheck,
@@ -20,11 +21,30 @@ interface LoginViewProps {
 export const LoginView: React.FC<LoginViewProps> = ({ users, onLogin }) => {
   const [identifier, setIdentifier] = useState('');
   const [pin, setPin] = useState('');
+  const [selectedUserId, setSelectedUserId] = useState<string | null>(null);
   const [error, setError] = useState<string | null>(null);
+  const pinInputRef = useRef<HTMLInputElement | null>(null);
 
   const activeUsers = users.filter((u) => u.active);
   const directorUser = activeUsers.find((u) => u.role === 'DIREKTUR');
   const staffUsers = activeUsers.filter((u) => u.role === 'STAF');
+  const selectedUser = selectedUserId
+    ? activeUsers.find((u) => u.id === selectedUserId) ?? null
+    : null;
+
+  const handleSelectAccount = (account: UserAccount) => {
+    setIdentifier(account.username);
+    setSelectedUserId(account.id);
+    setPin('');
+    setError(null);
+    requestAnimationFrame(() => {
+      pinInputRef.current?.focus();
+      pinInputRef.current?.scrollIntoView({
+        behavior: 'smooth',
+        block: 'center',
+      });
+    });
+  };
 
   const handleSubmit = (e: React.FormEvent) => {
     e.preventDefault();
@@ -88,10 +108,24 @@ export const LoginView: React.FC<LoginViewProps> = ({ users, onLogin }) => {
                 Masuk ke Workspace
               </h2>
               <p className="text-xs sm:text-sm text-[#566D8B] mt-1">
-                Masuk menggunakan username (atau ID akun) dan PIN Anda.
+                Masuk menggunakan username (atau ID akun) dan PIN pribadi Anda.
               </p>
 
-              <form onSubmit={handleSubmit} className="mt-6 space-y-4">
+              {selectedUser && (
+                <div className="mt-4 px-3.5 py-2.5 rounded-[10px] bg-[#E8F1FC] border border-[#BCD5F5] text-xs text-[#0E4CAD] flex items-center justify-between gap-2">
+                  <span className="truncate">
+                    Akun dipilih:{' '}
+                    <strong className="font-bold">{selectedUser.name}</strong> (
+                    @{selectedUser.username})
+                  </span>
+                  <span className="inline-flex items-center gap-1 font-semibold shrink-0">
+                    <Lock className="w-3 h-3" />
+                    <span>Isi PIN</span>
+                  </span>
+                </div>
+              )}
+
+              <form onSubmit={handleSubmit} className="mt-5 space-y-4">
                 <div>
                   <label
                     htmlFor="login-id"
@@ -108,6 +142,7 @@ export const LoginView: React.FC<LoginViewProps> = ({ users, onLogin }) => {
                       value={identifier}
                       onChange={(e) => {
                         setIdentifier(e.target.value);
+                        setSelectedUserId(null);
                         if (error) setError(null);
                       }}
                       placeholder="direktur / naya / riki / khanistya / anah"
@@ -126,6 +161,7 @@ export const LoginView: React.FC<LoginViewProps> = ({ users, onLogin }) => {
                   <div className="relative">
                     <KeyRound className="w-4 h-4 text-[#1565D8] absolute left-4 top-1/2 -translate-y-1/2 pointer-events-none" />
                     <input
+                      ref={pinInputRef}
                       id="login-pin"
                       type="password"
                       inputMode="numeric"
@@ -135,7 +171,7 @@ export const LoginView: React.FC<LoginViewProps> = ({ users, onLogin }) => {
                         setPin(e.target.value);
                         if (error) setError(null);
                       }}
-                      placeholder="Masukkan PIN"
+                      placeholder="Masukkan PIN pribadi Anda"
                       className="w-full h-12 pl-11 pr-4 text-sm bg-white border-[1.5px] border-[#BCD5F5] rounded-[12px] text-[#0D213A] placeholder:text-[#94A8C1] font-mono-num focus:border-[#1565D8] focus:ring-[3px] focus:ring-[#1565D8]/15 focus:outline-none transition-all"
                     />
                   </div>
@@ -169,18 +205,17 @@ export const LoginView: React.FC<LoginViewProps> = ({ users, onLogin }) => {
             </div>
           </section>
 
-          {/* Right: Demo Cepat Accounts */}
+          {/* Right: Quick Account Directory (PINs Strictly Hidden) */}
           <section className="lg:col-span-6 v5-card p-6 sm:p-8 flex flex-col">
             <div>
               <h2 className="text-lg font-bold text-[#0D213A] tracking-tight">
-                Akses Cepat Akun (Demo Cepat)
+                Pilih Akun Login
               </h2>
               <p className="text-xs text-[#566D8B] mt-1 leading-relaxed">
-                Pilih salah satu akun di bawah untuk menguji peran{' '}
-                <span className="font-bold text-[#1565D8]">DIREKTUR</span>{' '}
-                maupun{' '}
-                <span className="font-bold text-[#0D213A]">STAF</span> secara
-                langsung.
+                Ketuk akun Anda untuk mengisi username otomatis, lalu masukkan
+                PIN di form masuk. Daftar PIN bersifat rahasia dan hanya dapat
+                dilihat oleh{' '}
+                <span className="font-bold text-[#1565D8]">Direktur</span>.
               </p>
             </div>
 
@@ -188,8 +223,12 @@ export const LoginView: React.FC<LoginViewProps> = ({ users, onLogin }) => {
               {directorUser && (
                 <button
                   type="button"
-                  onClick={() => onLogin(directorUser)}
-                  className="w-full text-left p-4 rounded-[14px] border-[1.5px] border-[#BCD5F5] bg-[#E8F1FC]/70 hover:bg-[#E8F1FC] hover:border-[#1565D8] group transition-all"
+                  onClick={() => handleSelectAccount(directorUser)}
+                  className={`w-full text-left p-4 rounded-[14px] border-[1.5px] group transition-all ${
+                    selectedUserId === directorUser.id
+                      ? 'border-[#1565D8] bg-[#E8F1FC] ring-2 ring-[#1565D8]/15'
+                      : 'border-[#BCD5F5] bg-[#E8F1FC]/70 hover:bg-[#E8F1FC] hover:border-[#1565D8]'
+                  }`}
                 >
                   <div className="flex items-center justify-between gap-2">
                     <div className="flex items-center gap-3 min-w-0">
@@ -209,13 +248,15 @@ export const LoginView: React.FC<LoginViewProps> = ({ users, onLogin }) => {
                         </div>
                       </div>
                     </div>
-                    <ArrowRight className="w-4 h-4 text-[#1565D8] shrink-0 group-hover:translate-x-0.5 transition-transform" />
+                    <Lock className="w-4 h-4 text-[#1565D8] shrink-0" />
                   </div>
                   <div className="mt-2.5 pt-2 border-t border-[#BCD5F5]/70 flex items-center justify-between text-xs font-mono-num font-semibold text-[#0E4CAD]">
                     <span>
                       {directorUser.id} · @{directorUser.username}
                     </span>
-                    <span>PIN {directorUser.pin}</span>
+                    <span className="text-[11px] font-sans font-semibold text-[#566D8B]">
+                      PIN Terlindungi
+                    </span>
                   </div>
                 </button>
               )}
@@ -226,38 +267,51 @@ export const LoginView: React.FC<LoginViewProps> = ({ users, onLogin }) => {
                   <span>Akun Staf / Karyawan</span>
                 </div>
                 <div className="space-y-2">
-                  {staffUsers.map((emp) => (
-                    <button
-                      key={emp.id}
-                      type="button"
-                      onClick={() => onLogin(emp)}
-                      className="w-full text-left p-3 rounded-[12px] border-[1.5px] border-[#D8E5F3] bg-[#F7FAFF] hover:bg-white hover:border-[#1565D8]/50 transition-all group"
-                    >
-                      <div className="flex items-center justify-between gap-2">
-                        <div className="flex items-center gap-2.5 min-w-0">
-                          <span className="w-9 h-9 rounded-[9px] bg-white border border-[#D8E5F3] text-[#566D8B] group-hover:text-[#1565D8] group-hover:border-[#BCD5F5] flex items-center justify-center shrink-0 transition-colors">
-                            <UserCheck className="w-4 h-4" />
-                          </span>
-                          <div className="min-w-0">
-                            <div className="text-sm font-semibold text-[#0D213A] truncate">
-                              {emp.name}
+                  {staffUsers.map((emp) => {
+                    const isSelected = selectedUserId === emp.id;
+                    return (
+                      <button
+                        key={emp.id}
+                        type="button"
+                        onClick={() => handleSelectAccount(emp)}
+                        className={`w-full text-left p-3 rounded-[12px] border-[1.5px] transition-all group ${
+                          isSelected
+                            ? 'border-[#1565D8] bg-[#E8F1FC]/75 ring-2 ring-[#1565D8]/15'
+                            : 'border-[#D8E5F3] bg-[#F7FAFF] hover:bg-white hover:border-[#1565D8]/50'
+                        }`}
+                      >
+                        <div className="flex items-center justify-between gap-2">
+                          <div className="flex items-center gap-2.5 min-w-0">
+                            <span
+                              className={`w-9 h-9 rounded-[9px] border flex items-center justify-center shrink-0 transition-colors ${
+                                isSelected
+                                  ? 'bg-[#1565D8] border-[#1565D8] text-white'
+                                  : 'bg-white border-[#D8E5F3] text-[#566D8B] group-hover:text-[#1565D8] group-hover:border-[#BCD5F5]'
+                              }`}
+                            >
+                              <UserCheck className="w-4 h-4" />
+                            </span>
+                            <div className="min-w-0">
+                              <div className="text-sm font-semibold text-[#0D213A] truncate">
+                                {emp.name}
+                              </div>
+                              <div className="text-xs text-[#566D8B] truncate">
+                                {emp.position} · Unit {emp.unit}
+                              </div>
                             </div>
-                            <div className="text-xs text-[#566D8B] truncate">
-                              {emp.position} · Unit {emp.unit}
+                          </div>
+                          <div className="text-right shrink-0">
+                            <div className="text-xs font-mono-num font-bold text-[#1565D8]">
+                              {emp.id}
+                            </div>
+                            <div className="text-[11px] font-mono-num text-[#566D8B]">
+                              @{emp.username}
                             </div>
                           </div>
                         </div>
-                        <div className="text-right shrink-0">
-                          <div className="text-xs font-mono-num font-bold text-[#1565D8]">
-                            {emp.id}
-                          </div>
-                          <div className="text-[11px] font-mono-num text-[#566D8B]">
-                            @{emp.username} · {emp.pin}
-                          </div>
-                        </div>
-                      </div>
-                    </button>
-                  ))}
+                      </button>
+                    );
+                  })}
                 </div>
               </div>
             </div>
