@@ -1,0 +1,34 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" fill="none">
+  <defs>
+    <linearGradient id="elanor-bg" x1="0" y1="0" x2="512" y2="512" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#1E74EC" />
+      <stop offset="55%" stop-color="#1154BA" />
+      <stop offset="100%" stop-color="#072D73" />
+    </linearGradient>
+    <linearGradient id="elanor-chevron" x1="256" y1="205" x2="256" y2="296" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#48C6F9" />
+      <stop offset="100%" stop-color="#29B6F6" />
+    </linearGradient>
+  </defs>
+  <rect width="512" height="512" rx="112" fill="url(#elanor-bg)" />
+  <!-- Top bar + left upper stem of E -->
+  <path
+    d="M152 118H360V176H204V232H216L164 284H152V118Z"
+    fill="#FFFFFF"
+  />
+  <!-- Right mid accent wedge of E -->
+  <path
+    d="M296 232H348V284L296 232Z"
+    fill="#FFFFFF"
+  />
+  <!-- Upward KPI Chevron -->
+  <path
+    d="M256 204L336 284H284L256 256L228 284H176L256 204Z"
+    fill="url(#elanor-chevron)"
+  />
+  <!-- Bottom bar + left lower stem of E -->
+  <path
+    d="M152 298H204V336H360V394H152V298Z"
+    fill="#FFFFFF"
+  />
+</svg>

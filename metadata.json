@@ -1,0 +1,6 @@
+{
+  "name": "Executive Task & KPI Tracker",
+  "description": "Tracker harian KPI 100 poin dan kontrol operasional untuk Direktur Elanor Diraya & Elanor Photostudio.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}
